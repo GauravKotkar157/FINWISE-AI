@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block title %}Analytics - FinWise AI{% endblock %}
+
+{% block content %}
+<div class="px-4 py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-white mb-1">Financial Analytics & Trends</h2>
+            <p class="text-white-50 small mb-0">{{ summary.period_title }}</p>
+        </div>
+
+        <!-- Period Filter Tabs (Monthly, Quarterly, Yearly) -->
+        <div class="tab-pills">
+            <a href="{{ url_for('analytics', period='monthly') }}" class="tab-pill-btn {% if period == 'monthly' %}active{% endif %}">Monthly</a>
+            <a href="{{ url_for('analytics', period='quarterly') }}" class="tab-pill-btn {% if period == 'quarterly' %}active{% endif %}">Quarterly</a>
+            <a href="{{ url_for('analytics', period='yearly') }}" class="tab-pill-btn {% if period == 'yearly' %}active{% endif %}">Yearly</a>
+        </div>
+    </div>
+
+    <!-- 4 Growth Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="dark-card">
+                <span class="text-white-50 small fw-semibold">Income Velocity</span>
+                <div class="kpi-num text-success mt-1">{{ summary.income_growth }} <i class="bi bi-arrow-up-right fs-4"></i></div>
+                <small class="text-white-50">Total Inflow: ₹{{ "{:,.0f}".format(summary.total_income) }}</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dark-card">
+                <span class="text-white-50 small fw-semibold">Expense Discipline</span>
+                <div class="kpi-num text-danger mt-1">{{ summary.expense_growth }} <i class="bi bi-arrow-down-right fs-4"></i></div>
+                <small class="text-white-50">Total Outflow: ₹{{ "{:,.0f}".format(summary.total_expenses) }}</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dark-card">
+                <span class="text-white-50 small fw-semibold">Net Savings Rate</span>
+                <div class="kpi-num text-info mt-1">{{ summary.savings_rate }} <i class="bi bi-piggy-bank fs-4"></i></div>
+                <small class="text-white-50">Net Capital: ₹{{ "{:,.0f}".format(summary.net_savings) }}</small>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="dark-card">
+                <span class="text-white-50 small fw-semibold">Investment Compound</span>
+                <div class="kpi-num text-purple mt-1" style="color: #c084fc;">{{ summary.invest_growth }} <i class="bi bi-graph-up fs-4"></i></div>
+                <small class="text-white-50">annualized portfolio return</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="dark-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0">{{ summary.period_title }}</h5>
+                    <span class="badge bg-dark border border-secondary text-white-50">Scale: {{ period.capitalize() }}</span>
+                </div>
+                <div style="height: 260px;">
+                    <canvas id="analyticsTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="fw-bold text-white mb-2">50/30/20 Rule Audit ({{ period.capitalize() }})</h5>
+                    <p class="text-white-50 small mb-3">Benchmark: 50% Needs, 30% Wants, 20% Savings</p>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-white-50 mb-1">
+                            <span>Needs (Essential Living)</span>
+                            <strong class="text-info">{{ rule_50_30_20.needs_pct }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 8px; background: rgba(255,255,255,0.1);">
+                            <div class="progress-bar bg-info" style="width: {{ rule_50_30_20.needs_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-white-50 mb-1">
+                            <span>Wants (Discretionary)</span>
+                            <strong class="text-warning">{{ rule_50_30_20.wants_pct }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 8px; background: rgba(255,255,255,0.1);">
+                            <div class="progress-bar bg-warning" style="width: {{ rule_50_30_20.wants_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-white-50 mb-1">
+                            <span>Savings & Investments</span>
+                            <strong class="text-success">{{ rule_50_30_20.savings_pct }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 8px; background: rgba(255,255,255,0.1);">
+                            <div class="progress-bar bg-success" style="width: {{ rule_50_30_20.savings_pct }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 small text-white-50">
+                    <i class="bi bi-lightbulb text-warning me-1"></i> 
+                    {% if period == 'yearly' %}
+                        Annual wealth generation stands at <strong>₹5,85,000</strong>. Continued allocation into SIPs and index funds will preserve compound returns.
+                    {% elif period == 'quarterly' %}
+                        Quarterly surplus stands at <strong>₹1,46,250</strong>. Discretionary wants are within disciplined limits.
+                    {% else %}
+                        Your monthly savings allocation is strong at <strong>{{ summary.savings_rate }}</strong>, beating the 20% recommended threshold.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctx = document.getElementById('analyticsTrendChart').getContext('2d');
+    const incomeGrad = ctx.createLinearGradient(0, 0, 0, 260);
+    incomeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+    incomeGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+    const expenseGrad = ctx.createLinearGradient(0, 0, 0, 260);
+    expenseGrad.addColorStop(0, 'rgba(139, 92, 246, 0.25)');
+    expenseGrad.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels | tojson }},
+            datasets: [
+                {
+                    label: 'Inflows (₹)',
+                    data: {{ chart_incomes | tojson }},
+                    borderColor: '#10b981',
+                    backgroundColor: incomeGrad,
+                    tension: 0.35,
+                    fill: true,
+                    pointBackgroundColor: '#10b981',
+                    pointRadius: 5
+                },
+                {
+                    label: 'Outflows (₹)',
+                    data: {{ chart_expenses | tojson }},
+                    borderColor: '#8b5cf6',
+                    backgroundColor: expenseGrad,
+                    tension: 0.35,
+                    fill: true,
+                    pointBackgroundColor: '#8b5cf6',
+                    pointRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.parsed.y.toLocaleString()}`
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#94a3b8',
+                        callback: (v) => v >= 1000 ? (v/1000) + 'k' : v
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

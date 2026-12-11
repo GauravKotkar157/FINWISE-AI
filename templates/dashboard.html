@@ -1,0 +1,1035 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - FinWise AI{% endblock %}
+
+{% block content %}
+<div class="px-4 py-4">
+
+    <!-- Greeting Bar & Inspirational Quote & Period Switcher -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="greeting-title">Hello, {{ current_user.name.split(' ')[0] }}! 👋</h1>
+            <p class="greeting-sub mb-0" id="dashGreetingSub">Here's your financial overview for this month</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <!-- Master Period Selector (Monthly, Quarterly, Yearly) -->
+            <div class="tab-pills" id="dashPeriodToggles">
+                <button class="tab-pill-btn active" id="btnPeriodMonth" onclick="switchDashboardPeriod('month', this)">Monthly</button>
+                <button class="tab-pill-btn" id="btnPeriodQuarter" onclick="switchDashboardPeriod('quarter', this)">Quarterly</button>
+                <button class="tab-pill-btn" id="btnPeriodYear" onclick="switchDashboardPeriod('year', this)">Yearly</button>
+            </div>
+
+            <!-- Quote Banner -->
+            <div class="quote-banner d-none d-xl-flex">
+                <i class="bi bi-graph-up-arrow text-success fs-6"></i>
+                <span>“Smart choices today, a wealthier tomorrow.”</span>
+            </div>
+
+            <!-- Quick Add Action -->
+            <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#quickTxModal">
+                <i class="bi bi-plus-lg"></i>
+                <span class="d-none d-sm-inline">Add Transaction</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ROW 1: TOP 4 KPI CARDS (WITH SPARKLINE WAVES)
+         ===================================================================== -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Total Balance -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-metric-card balance h-100">
+                <div>
+                    <span class="text-white-50 small fw-semibold">Total Balance</span>
+                    <div class="kpi-num" id="kpiTotalBalance">₹{{ "{:,.0f}".format(total_balance) }}</div>
+                    <div class="kpi-change up-blue" id="kpiChangeBalance">
+                        <i class="bi bi-arrow-up-short"></i> +12%
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end justify-content-between h-100">
+                    <div class="kpi-icon-box blue"><i class="bi bi-wallet2"></i></div>
+                    <!-- Mini Sparkline SVG Wave -->
+                    <svg width="70" height="25" viewBox="0 0 70 25" fill="none" class="mt-2">
+                        <path d="M2 20C10 10 20 22 30 14C40 6 50 18 68 4" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Total Income -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-metric-card income h-100">
+                <div>
+                    <span class="text-white-50 small fw-semibold">Total Income</span>
+                    <div class="kpi-num" id="kpiTotalIncome">₹{{ "{:,.0f}".format(summary.total_income) }}</div>
+                    <div class="kpi-change up-green" id="kpiChangeIncome">
+                        <i class="bi bi-arrow-up-short"></i> +8%
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end justify-content-between h-100">
+                    <div class="kpi-icon-box green"><i class="bi bi-arrow-down-short fs-2"></i></div>
+                    <!-- Mini Sparkline SVG Wave -->
+                    <svg width="70" height="25" viewBox="0 0 70 25" fill="none" class="mt-2">
+                        <path d="M2 18C12 24 22 8 32 12C42 16 52 4 68 2" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Total Expenses -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-metric-card expenses h-100">
+                <div>
+                    <span class="text-white-50 small fw-semibold">Total Expenses</span>
+                    <div class="kpi-num" id="kpiTotalExpenses">₹{{ "{:,.0f}".format(summary.total_expenses) }}</div>
+                    <div class="kpi-change up-pink" id="kpiChangeExpenses">
+                        <i class="bi bi-arrow-up-short"></i> +5%
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end justify-content-between h-100">
+                    <div class="kpi-icon-box pink"><i class="bi bi-arrow-up-short fs-2"></i></div>
+                    <!-- Mini Sparkline SVG Wave -->
+                    <svg width="70" height="25" viewBox="0 0 70 25" fill="none" class="mt-2">
+                        <path d="M2 15C10 8 20 20 35 10C50 0 55 18 68 12" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Savings -->
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-metric-card savings h-100">
+                <div>
+                    <span class="text-white-50 small fw-semibold">Savings</span>
+                    <div class="kpi-num" id="kpiTotalSavings">₹{{ "{:,.0f}".format(savings_amount) }}</div>
+                    <div class="kpi-change up-purple" id="kpiChangeSavings">
+                        <i class="bi bi-arrow-up-short"></i> +15%
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-end justify-content-between h-100">
+                    <div class="kpi-icon-box purple"><i class="bi bi-piggy-bank"></i></div>
+                    <!-- Mini Sparkline SVG Wave -->
+                    <svg width="70" height="25" viewBox="0 0 70 25" fill="none" class="mt-2">
+                        <path d="M2 22C15 15 25 18 35 8C45 -2 55 16 68 6" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ROW 2: EXPENSE OVERVIEW | SPENDING TREND | AI FINANCIAL ADVISOR
+         ===================================================================== -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Expense Overview (Donut Chart) -->
+        <div class="col-lg-4 col-xl-4">
+            <div class="dark-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">Expense Overview</h5>
+                    <select id="expensePeriodSelect" class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill" style="width: auto; font-size: 0.75rem;">
+                        <option value="month" selected>This Month</option>
+                        <option value="last_month">Last Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+
+                <div class="row align-items-center g-2 mt-2">
+                    <div class="col-7 position-relative" style="height: 180px;">
+                        <canvas id="expenseDonutChart"></canvas>
+                        <!-- Center Text in Donut -->
+                        <div class="position-absolute top-50 start-50 translate-middle text-center" style="pointer-events: none;">
+                            <span id="donutCenterVal" class="d-block fw-bold fs-6 text-white">₹{{ "{:,.0f}".format(summary.total_expenses) }}</span>
+                            <small id="donutCenterLabel" class="text-white-50" style="font-size: 0.65rem;">This Month</small>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="d-flex flex-column gap-2 small">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #06b6d4;"></span>Food</span>
+                                <strong id="pctFood" class="text-white">{{ cat_percentages.Food }}%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #f59e0b;"></span>Shopping</span>
+                                <strong id="pctShop" class="text-white">{{ cat_percentages.Shopping }}%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #38bdf8;"></span>Travel</span>
+                                <strong id="pctTravel" class="text-white">{{ cat_percentages.Travel }}%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #ec4899;"></span>Bills</span>
+                                <strong id="pctBills" class="text-white">{{ cat_percentages.Bills }}%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #8b5cf6;"></span>Others</span>
+                                <strong id="pctOthers" class="text-white">{{ cat_percentages.Others }}%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Spending Trend (Dual Line Chart) -->
+        <div class="col-lg-5 col-xl-5">
+            <div class="dark-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0" style="font-size: 1.05rem;">Spending Trend</h5>
+                    <div class="d-flex align-items-center gap-3 small text-white-50">
+                        <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #10b981;"></span>Income</span>
+                        <span><span class="d-inline-block rounded-circle me-1" style="width: 8px; height: 8px; background: #8b5cf6;"></span>Expenses</span>
+                    </div>
+                </div>
+
+                <div style="height: 180px; position: relative;">
+                    <canvas id="spendingTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. AI Financial Advisor Card -->
+        <div class="col-lg-3 col-xl-3">
+            <div class="dark-card ai-advisor-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="fw-bold mb-0 text-white" style="font-size: 1.05rem;">AI Financial Advisor</h5>
+                        <!-- Cute Robot Mascot Icon -->
+                        <div class="bg-primary-subtle text-info rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);">
+                            <i class="bi bi-robot fs-4 text-info"></i>
+                        </div>
+                    </div>
+
+                    <div id="aiAdvisorBox">
+                        <p id="aiAdvisorText" class="small text-white-50 mb-3" style="line-height: 1.45;">
+                            <strong class="text-white d-block mb-1">You're on track! 🎉</strong>
+                            Keep following your budget. Consider reducing shopping expenses by 15% this month to boost your Europe Trip goal.
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="{{ url_for('advisor') }}" class="btn-ai-pill">
+                        <span>View Suggestions</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ROW 3: 4 CARDS (ANALYTICS | INVESTMENTS | GOALS | CHAT ASSISTANT)
+         ===================================================================== -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Analytics Dashboard -->
+        <div class="col-md-6 col-xl-3">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0 text-white" style="font-size: 0.95rem;">Analytics Dashboard</h6>
+                        <div class="tab-pills" id="analyticsToggles">
+                            <button class="tab-pill-btn active" onclick="switchAnalyticsRange('1M', this)">1M</button>
+                            <button class="tab-pill-btn" onclick="switchAnalyticsRange('3M', this)">3M</button>
+                            <button class="tab-pill-btn" onclick="switchAnalyticsRange('6M', this)">6M</button>
+                            <button class="tab-pill-btn" onclick="switchAnalyticsRange('1Y', this)">1Y</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 Growth Badges -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="growth-pill">
+                                <strong id="badgeIncGrowth" class="text-success">+18% <i class="bi bi-arrow-up-short"></i></strong>
+                                <small>Income Growth</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="growth-pill">
+                                <strong id="badgeExpGrowth" class="text-danger">-7% <i class="bi bi-arrow-down-short"></i></strong>
+                                <small>Expense Growth</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="growth-pill">
+                                <strong id="badgeSavRate" class="text-info">87% <i class="bi bi-activity"></i></strong>
+                                <small>Savings Rate</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="growth-pill">
+                                <strong id="badgeInvGrowth" class="text-purple" style="color: #c084fc;">+20% <i class="bi bi-stars"></i></strong>
+                                <small>Invest Growth</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <small class="text-white-50 d-block mb-1" style="font-size: 0.72rem;">Category-wise Spending</small>
+                </div>
+
+                <!-- Gradient Bars Chart -->
+                <div style="height: 120px;">
+                    <canvas id="categoryBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Investment Portfolio -->
+        <div class="col-md-6 col-xl-3">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0 text-white" style="font-size: 0.95rem;">Investment Portfolio</h6>
+                        <select id="investPeriodSelect" class="form-select form-select-sm bg-dark text-white-50 border-secondary rounded-pill" style="width: auto; font-size: 0.7rem; padding: 2px 22px 2px 8px;" onchange="switchInvestPeriod(this.value)">
+                            <option value="year" selected>This Year ▾</option>
+                            <option value="quarter">This Quarter ▾</option>
+                            <option value="month">This Month ▾</option>
+                            <option value="all">All Time ▾</option>
+                        </select>
+                    </div>
+
+                    <div class="row align-items-center g-2 mt-1">
+                        <div class="col-6 position-relative" style="height: 110px;">
+                            <canvas id="investDonutChart"></canvas>
+                            <div class="position-absolute top-50 start-50 translate-middle text-center" style="pointer-events: none;">
+                                <span id="investCenterVal" class="d-block fw-bold text-white" style="font-size: 0.75rem;">₹1.5L</span>
+                                <small id="investCenterLabel" class="text-white-50" style="font-size: 0.55rem;">Invested</small>
+                            </div>
+                        </div>
+                        <div class="col-6 small" style="font-size: 0.72rem;">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 6px; height: 6px; background: #38bdf8;"></span>Stocks</span>
+                                <strong id="investPctStocks">45%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 6px; height: 6px; background: #f59e0b;"></span>MFs</span>
+                                <strong id="investPctMF">35%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 6px; height: 6px; background: #8b5cf6;"></span>Crypto</span>
+                                <strong id="investPctCrypto">15%</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><span class="d-inline-block rounded-circle me-1" style="width: 6px; height: 6px; background: #64748b;"></span>Others</span>
+                                <strong id="investPctOthers">5%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-top border-secondary border-opacity-25 mt-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-white-50" style="font-size: 0.72rem;">Portfolio Performance</small>
+                        <span id="investPerfVal" class="text-success fw-bold small">+22.5% <i class="bi bi-graph-up-arrow"></i></span>
+                    </div>
+                    <a href="{{ url_for('investments') }}" class="btn btn-outline-info btn-sm w-100 rounded-pill py-1" style="font-size: 0.75rem;">
+                        Explore Investments →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Savings Goals -->
+        <div class="col-md-6 col-xl-3">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0 text-white" style="font-size: 0.95rem;">Savings Goals</h6>
+                        <a href="{{ url_for('goals') }}" class="text-info text-decoration-none" style="font-size: 0.72rem;">Manage Goals</a>
+                    </div>
+
+                    <!-- Dynamic Goals List -->
+                    {% for g in goals %}
+                    <div class="goal-item">
+                        <div class="goal-thumb">
+                            {% if 'trip' in g.goal_name.lower() or 'europe' in g.goal_name.lower() or 'vacation' in g.goal_name.lower() %}
+                            🗼
+                            {% elif 'car' in g.goal_name.lower() or 'vehicle' in g.goal_name.lower() %}
+                            🚗
+                            {% elif 'house' in g.goal_name.lower() or 'home' in g.goal_name.lower() %}
+                            🏠
+                            {% else %}
+                            🎯
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong class="text-white" style="font-size: 0.8rem;">{{ g.goal_name }}</strong>
+                                <span class="badge {% if g.pct >= 50 %}bg-success-subtle text-success{% else %}bg-primary-subtle text-info{% endif %}" style="font-size: 0.65rem;">{{ g.pct }}%</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-white-50" style="font-size: 0.68rem;">Target: {{ g.formatted_target }}</small>
+                                <button class="btn btn-link p-0 text-info text-decoration-none" style="font-size: 0.65rem;" onclick="openDepositModal('{{ g.goal_id }}', '{{ g.goal_name }}')">+ Deposit</button>
+                            </div>
+                            <div class="progress goal-progress-bar my-1">
+                                <div class="progress-bar {% if g.pct >= 50 %}bg-success{% else %}bg-info{% endif %}" style="width: {{ g.pct }}%;"></div>
+                            </div>
+                            <div class="text-end text-white-50" style="font-size: 0.65rem;">{{ g.formatted_saved }} / {{ g.formatted_target }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn-dark btn-sm w-100 rounded-pill border border-secondary text-white-50 mt-1" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#newGoalModal">
+                    + Add New Milestone
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. AI Chat Assistant (Live Embedded Panel) -->
+        <div class="col-md-6 col-xl-3">
+            <div class="dark-card embedded-chat-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-robot text-info"></i>
+                        <h6 class="fw-bold mb-0 text-white" style="font-size: 0.95rem;">AI Chat Assistant</h6>
+                    </div>
+                    <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">● Online</span>
+                </div>
+
+                <!-- Chat Messages Scroll Area -->
+                <div id="dashboardChatLogs" class="d-flex flex-column my-1" style="height: 140px; overflow-y: auto;">
+                    <div class="chat-bubble-user">
+                        How can I save more money?
+                    </div>
+                    <div class="chat-bubble-bot">
+                        You can save more by:<br>
+                        1. Reducing non-essential expenses<br>
+                        2. Setting a monthly savings goal<br>
+                        3. Investing in SIPs for long term growth.
+                    </div>
+                </div>
+
+                <!-- Suggestion Chips -->
+                <div class="d-flex gap-1 overflow-x-auto py-1 mb-2">
+                    <button class="chat-chip-btn" onclick="sendDashChat('Investment Tips')">Investment Tips</button>
+                    <button class="chat-chip-btn" onclick="sendDashChat('Budget Plan')">Budget Plan</button>
+                    <button class="chat-chip-btn" onclick="sendDashChat('Risk Analysis')">Risk Analysis</button>
+                </div>
+
+                <!-- Chat Input Row -->
+                <div class="chat-input-row">
+                    <input type="text" id="dashChatInput" placeholder="Ask anything..." onkeypress="if(event.key==='Enter') sendDashChat(this.value)">
+                    <button class="chat-send-circle" onclick="sendDashChat(document.getElementById('dashChatInput').value)">
+                        <i class="bi bi-send-fill" style="font-size: 0.7rem;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ROW 4: REPORTS & DOWNLOADS | SETTINGS PREVIEW | CALLOUT BANNER
+         ===================================================================== -->
+    <div class="row g-3">
+        <!-- 1. Reports & Downloads -->
+        <div class="col-lg-4">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="fw-bold text-white mb-2" style="font-size: 0.95rem;">
+                        <i class="bi bi-file-earmark-bar-graph me-1 text-info"></i> Reports & Downloads
+                    </h6>
+                    <div class="tab-pills mb-3" id="reportTabs">
+                        <button class="tab-pill-btn active" onclick="switchReportTab('monthly', this)">Monthly Report</button>
+                        <button class="tab-pill-btn" onclick="switchReportTab('yearly', this)">Yearly Report</button>
+                        <button class="tab-pill-btn" onclick="switchReportTab('tax', this)">Tax Summary</button>
+                    </div>
+                    <p id="reportTabDesc" class="text-white-50 small mb-3">
+                        Download detailed reports of your monthly financial activity, categorizations, and savings ratio.
+                    </p>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-25">
+                    <a id="reportDownloadLink" href="{{ url_for('reports', tab='monthly') }}" class="btn btn-primary btn-sm rounded-pill px-3" style="font-size: 0.8rem;">
+                        Download PDF ▾
+                    </a>
+                    <span class="text-muted" style="font-size: 2.2rem;">📑</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Settings Preview -->
+        <div class="col-lg-4">
+            <div class="dark-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="fw-bold text-white mb-2" style="font-size: 0.95rem;">
+                        <i class="bi bi-gear-fill me-1 text-warning"></i> Settings
+                    </h6>
+                    <div class="tab-pills mb-3">
+                        <button class="tab-pill-btn active">Profile</button>
+                        <button class="tab-pill-btn">Notifications</button>
+                        <button class="tab-pill-btn">Security</button>
+                        <button class="tab-pill-btn">Preferences</button>
+                    </div>
+
+                    <div class="row align-items-center g-2 mb-2">
+                        <div class="col-auto">
+                            <div class="user-avatar-fallback" style="width: 44px; height: 44px; font-size: 1rem;">GK</div>
+                        </div>
+                        <div class="col">
+                            <strong class="d-block text-white" style="font-size: 0.85rem;">{{ current_user.name }}</strong>
+                            <small class="text-white-50 d-block" style="font-size: 0.72rem;">{{ current_user.email }}</small>
+                            <a href="{{ url_for('settings') }}" class="text-info text-decoration-none" style="font-size: 0.72rem;">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center small" style="font-size: 0.75rem;">
+                    <span class="text-white-50"><i class="bi bi-shield-check text-success me-1"></i> Two-Factor Authentication</span>
+                    <span class="text-success"><i class="bi bi-check2"></i> Enabled</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Callout Banner (Take Control of Your Finances) -->
+        <div class="col-lg-4">
+            <div class="callout-banner h-100">
+                <div style="z-index: 2;">
+                    <h5 class="fw-bold mb-1 text-white">Take Control of Your Finances</h5>
+                    <p class="text-white-50 small mb-3">Track. Plan. Invest. Grow.</p>
+                    <a href="{{ url_for('investments') }}" class="btn btn-light btn-sm rounded-pill px-4 fw-semibold shadow-sm" style="font-size: 0.8rem; color: #4338ca;">
+                        Start Your Journey →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- =====================================================================
+     MODAL: QUICK ADD TRANSACTION (WITH "OTHER" CUSTOM CATEGORY INPUT)
+     ===================================================================== -->
+<div class="modal fade" id="quickTxModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content dark-modal shadow-lg">
+            <div class="modal-header border-secondary pb-0">
+                <h5 class="modal-title fw-bold text-white"><i class="bi bi-plus-circle-fill text-primary me-2"></i>New Transaction</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_transaction') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Transaction Type</label>
+                        <select name="type" id="quickTxType" class="form-select" onchange="filterQuickCategories(this.value)">
+                            <option value="Expense" selected>Expense (Outflow)</option>
+                            <option value="Income">Income (Inflow)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Title / Merchant Description</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Starbucks Coffee, Freelance Client, Netflix" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Category</label>
+                        <select id="quickCatSelect" name="category_id" class="form-select" onchange="toggleQuickCustomCategory(this.value)">
+                            {% for c in categories %}
+                            <option value="{{ c.category_id }}" data-type="{{ c.category_type }}">{{ c.category_name }} ({{ c.category_type }})</option>
+                            {% endfor %}
+                            <option value="other" class="fw-bold text-info">✨ Other (Type custom category...)</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Category Input Box (appears when "Other" is chosen) -->
+                    <div id="quickCustomCatBox" class="mb-3 d-none p-3 rounded bg-dark border border-info border-opacity-50">
+                        <label class="form-label small text-info fw-semibold">
+                            <i class="bi bi-pencil-square me-1"></i> Enter Custom Category Name:
+                        </label>
+                        <input type="text" id="quickCustomCatInput" name="custom_category" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Gym Membership, Pet Care, Gaming">
+                        <small class="text-white-50 mt-1 d-block" style="font-size: 0.72rem;">FinWise AI will automatically index this new category for your future transactions and budgeting.</small>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Amount (₹)</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Date</label>
+                            <input type="date" name="date" class="form-control" value="{{ now.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">Record Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL: NEW SAVINGS GOAL
+     ===================================================================== -->
+<div class="modal fade" id="newGoalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content dark-modal shadow-lg">
+            <div class="modal-header border-secondary pb-0">
+                <h5 class="modal-title fw-bold text-white"><i class="bi bi-bullseye text-info me-2"></i>Create Savings Goal</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_goal') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Goal Title</label>
+                        <input type="text" name="goal_name" class="form-control" placeholder="e.g. Europe Trip, New Car, Emergency Fund" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Target Amount (₹)</label>
+                            <input type="number" step="0.01" name="target_amount" class="form-control" placeholder="100000" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Initial Saved (₹)</label>
+                            <input type="number" step="0.01" name="saved_amount" class="form-control" value="0.00">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Target Deadline</label>
+                        <input type="date" name="deadline" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-info btn-sm rounded-pill px-4">Create Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODAL: QUICK DEPOSIT INTO SAVINGS GOAL
+     ===================================================================== -->
+<div class="modal fade" id="depositGoalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content dark-modal shadow-lg">
+            <div class="modal-header border-secondary pb-0">
+                <h5 class="modal-title fw-bold text-white"><i class="bi bi-wallet-fill text-success me-2"></i>Add Funds to Goal</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="depositGoalForm" method="POST" action="">
+                <div class="modal-body">
+                    <p class="text-white-50 small mb-3">
+                        Allocating funds to: <strong id="depositGoalTitle" class="text-info">Goal</strong>.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Deposit Amount (₹)</label>
+                        <input type="number" step="500" min="100" name="amount" class="form-control" placeholder="e.g. 5000" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary pt-0">
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-4">Confirm Deposit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- 0. Custom Category Toggle & Type Filter ---
+    function openDepositModal(goalId, goalName) {
+        document.getElementById('depositGoalTitle').textContent = goalName;
+        document.getElementById('depositGoalForm').action = '/goals/contribute/' + goalId;
+        new bootstrap.Modal(document.getElementById('depositGoalModal')).show();
+    }
+
+    function toggleQuickCustomCategory(val) {
+        const box = document.getElementById('quickCustomCatBox');
+        const input = document.getElementById('quickCustomCatInput');
+        if (val === 'other') {
+            box.classList.remove('d-none');
+            input.required = true;
+            input.focus();
+        } else {
+            box.classList.add('d-none');
+            input.required = false;
+        }
+    }
+
+    function filterQuickCategories(txType) {
+        const select = document.getElementById('quickCatSelect');
+        const options = select.querySelectorAll('option');
+        let firstMatch = null;
+        options.forEach(opt => {
+            const optType = opt.getAttribute('data-type');
+            if (!optType || opt.value === 'other') {
+                opt.style.display = '';
+            } else if (optType === txType) {
+                opt.style.display = '';
+                if (!firstMatch) firstMatch = opt.value;
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+        if (firstMatch) {
+            select.value = firstMatch;
+            toggleQuickCustomCategory(firstMatch);
+        }
+    }
+
+    // --- 1. Expense Overview Donut Chart ---
+    const donutCtx = document.getElementById('expenseDonutChart').getContext('2d');
+    const donutChart = new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Food', 'Shopping', 'Travel', 'Bills', 'Others'],
+            datasets: [{
+                data: [{{ cat_percentages.Food }}, {{ cat_percentages.Shopping }}, {{ cat_percentages.Travel }}, {{ cat_percentages.Bills }}, {{ cat_percentages.Others }}],
+                backgroundColor: ['#06b6d4', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            cutout: '72%'
+        }
+    });
+
+    // --- 2. Spending Trend Dual Line Chart ---
+    const trendCtx = document.getElementById('spendingTrendChart').getContext('2d');
+    const incomeGrad = trendCtx.createLinearGradient(0, 0, 0, 180);
+    incomeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+    incomeGrad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+    const expenseGrad = trendCtx.createLinearGradient(0, 0, 0, 180);
+    expenseGrad.addColorStop(0, 'rgba(139, 92, 246, 0.25)');
+    expenseGrad.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+
+    const spendingChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [
+                {
+                    label: 'Income',
+                    data: [42000, 50000, 58000, 62000, 75000, 72000],
+                    borderColor: '#10b981',
+                    backgroundColor: incomeGrad,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: [3, 3, 3, 3, 6, 3],
+                    pointBackgroundColor: '#10b981'
+                },
+                {
+                    label: 'Expenses',
+                    data: [18000, 22000, 24000, 25000, 26250, 24000],
+                    borderColor: '#8b5cf6',
+                    backgroundColor: expenseGrad,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: [3, 3, 3, 3, 6, 3],
+                    pointBackgroundColor: '#8b5cf6'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.parsed.y.toLocaleString()}`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false, drawBorder: false },
+                    ticks: { color: '#64748b', font: { size: 10 } }
+                },
+                y: {
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                    ticks: {
+                        color: '#64748b',
+                        font: { size: 9 },
+                        callback: (v) => v >= 1000 ? (v/1000) + 'k' : v
+                    }
+                }
+            }
+        }
+    });
+
+    // --- 3. Category Bar Chart with Dynamic Range Switcher ---
+    const barCtx = document.getElementById('categoryBarChart').getContext('2d');
+    const barChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Food', 'Shopping', 'Travel', 'Bills', 'Others'],
+            datasets: [{
+                data: [8.4, 6.2, 4.1, 3.7, 3.1],
+                backgroundColor: ['#06b6d4', '#f43f5e', '#38bdf8', '#10b981', '#f59e0b'],
+                borderRadius: 6,
+                barPercentage: 0.6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (c) => ` ₹${c.parsed.y}k` } }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 8 } } },
+                y: { display: false }
+            }
+        }
+    });
+
+    const rangeConfig = {
+        '1M': { data: [8.4, 6.2, 4.1, 3.7, 3.1], inc: '+18%', exp: '-7%', sav: '87%', inv: '+20%' },
+        '3M': { data: [25.2, 18.6, 12.3, 11.1, 9.3], inc: '+24%', exp: '-4%', sav: '65%', inv: '+28%' },
+        '6M': { data: [50.4, 37.2, 24.6, 22.2, 18.6], inc: '+31%', exp: '-2%', sav: '68%', inv: '+32%' },
+        '1Y': { data: [100.8, 74.4, 49.2, 44.4, 37.2], inc: '+42%', exp: '-9%', sav: '65%', inv: '+35%' }
+    };
+
+    function switchAnalyticsRange(rng, btn) {
+        document.querySelectorAll('#analyticsToggles .tab-pill-btn').forEach(b => b.classList.remove('active'));
+        if (btn) {
+            btn.classList.add('active');
+        } else {
+            const matchBtn = Array.from(document.querySelectorAll('#analyticsToggles .tab-pill-btn')).find(b => b.textContent.trim() === rng);
+            if (matchBtn) matchBtn.classList.add('active');
+        }
+
+        const cfg = rangeConfig[rng] || rangeConfig['1M'];
+        barChart.data.datasets[0].data = cfg.data;
+        barChart.update();
+
+        document.getElementById('badgeIncGrowth').innerHTML = cfg.inc + ' <i class="bi bi-arrow-up-short"></i>';
+        document.getElementById('badgeExpGrowth').innerHTML = cfg.exp + ' <i class="bi bi-arrow-down-short"></i>';
+        document.getElementById('badgeSavRate').innerHTML = cfg.sav + ' <i class="bi bi-activity"></i>';
+        document.getElementById('badgeInvGrowth').innerHTML = cfg.inv + ' <i class="bi bi-stars"></i>';
+    }
+
+    // --- 4. Investment Portfolio Donut Chart ---
+    const investCtx = document.getElementById('investDonutChart').getContext('2d');
+    const investChart = new Chart(investCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Stocks', 'Mutual Funds', 'Crypto', 'Others'],
+            datasets: [{
+                data: [45, 35, 15, 5],
+                backgroundColor: ['#38bdf8', '#f59e0b', '#8b5cf6', '#64748b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            cutout: '70%'
+        }
+    });
+
+    const investPeriodData = {
+        year: { center: '₹1.5L', label: 'Invested', stocks: '45%', mfs: '35%', crypto: '15%', others: '5%', perf: '+22.5%', data: [45, 35, 15, 5] },
+        quarter: { center: '₹1.5L', label: 'This Quarter', stocks: '44%', mfs: '36%', crypto: '14%', others: '6%', perf: '+7.8%', data: [44, 36, 14, 6] },
+        month: { center: '₹1.5L', label: 'This Month', stocks: '45%', mfs: '35%', crypto: '15%', others: '5%', perf: '+2.4%', data: [45, 35, 15, 5] },
+        all: { center: '₹1.5L', label: 'All Time', stocks: '42%', mfs: '38%', crypto: '12%', others: '8%', perf: '+48.2%', data: [42, 38, 12, 8] }
+    };
+
+    function switchInvestPeriod(val) {
+        const d = investPeriodData[val] || investPeriodData.year;
+        document.getElementById('investCenterVal').textContent = d.center;
+        document.getElementById('investCenterLabel').textContent = d.label;
+        document.getElementById('investPctStocks').textContent = d.stocks;
+        document.getElementById('investPctMF').textContent = d.mfs;
+        document.getElementById('investPctCrypto').textContent = d.crypto;
+        document.getElementById('investPctOthers').textContent = d.others;
+        document.getElementById('investPerfVal').innerHTML = d.perf + ' <i class="bi bi-graph-up-arrow"></i>';
+        investChart.data.datasets[0].data = d.data;
+        investChart.update();
+    }
+
+    // --- 5. Master Dashboard Period Switcher (Monthly, Quarterly, Yearly) ---
+    const periodConfigs = {
+        month: {
+            sub: "Here's your financial overview for this month (May 2026)",
+            balance: "₹48,750", balanceUp: "+12%",
+            income: "₹75,000", incomeUp: "+8%",
+            expenses: "₹26,250", expensesUp: "+5%",
+            savings: "₹22,500", savingsUp: "+15%",
+            expenseTotal: "₹26,250", expenseLabel: "This Month",
+            catPercentages: [32, 24, 18, 14, 12],
+            trendLabels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            trendIncome: [42000, 50000, 58000, 62000, 75000, 72000],
+            trendExpenses: [18000, 22000, 24000, 25000, 26250, 24000],
+            analyticsRange: '1M',
+            advisorHtml: '<strong class="text-white d-block mb-1">You\'re on track! 🎉</strong>Keep following your budget. Consider reducing shopping expenses by 15% this month to boost your Europe Trip goal.'
+        },
+        quarter: {
+            sub: "Here's your financial overview for this quarter (Q2 2026)",
+            balance: "₹1,46,250", balanceUp: "+18%",
+            income: "₹2,25,000", incomeUp: "+14%",
+            expenses: "₹78,750", expensesUp: "+6%",
+            savings: "₹67,500", savingsUp: "+22%",
+            expenseTotal: "₹78,750", expenseLabel: "This Quarter",
+            catPercentages: [31, 25, 19, 15, 10],
+            trendLabels: ['Q1 (Jan-Mar)', 'Q2 (Apr-Jun)', 'Q3 (Jul-Sep)', 'Q4 (Oct-Dec)'],
+            trendIncome: [185000, 225000, 230000, 240000],
+            trendExpenses: [65000, 78750, 72000, 74000],
+            analyticsRange: '3M',
+            advisorHtml: '<strong class="text-white d-block mb-1">Strong Q2 Momentum! 🚀</strong>Surplus of ₹1,46,250 generated this quarter puts your New Car goal 3 months ahead of schedule.'
+        },
+        year: {
+            sub: "Here's your financial overview for this year (FY 2025–26)",
+            balance: "₹5,85,000", balanceUp: "+32%",
+            income: "₹9,00,000", incomeUp: "+26%",
+            expenses: "₹3,15,000", expensesUp: "+11%",
+            savings: "₹2,70,000", savingsUp: "+35%",
+            expenseTotal: "₹3,15,000", expenseLabel: "This Year",
+            catPercentages: [33, 23, 17, 15, 12],
+            trendLabels: ['2023', '2024', '2025', '2026 (YTD)'],
+            trendIncome: [680000, 760000, 840000, 900000],
+            trendExpenses: [250000, 280000, 305000, 315000],
+            analyticsRange: '1Y',
+            advisorHtml: '<strong class="text-white d-block mb-1">Annual Wealth Record! 💎</strong>Total net accumulation of ₹5,85,000 achieved for FY 2025–26. Recommended: Deploy ₹1.5L into tax-saving ELSS SIPs.'
+        }
+    };
+
+    function switchDashboardPeriod(period, btn) {
+        // Normalize period key
+        let key = 'month';
+        if (period === 'quarter' || period === 'quarterly') key = 'quarter';
+        else if (period === 'year' || period === 'yearly') key = 'year';
+
+        // Update Master Tab Buttons
+        document.querySelectorAll('#dashPeriodToggles .tab-pill-btn').forEach(b => b.classList.remove('active'));
+        if (btn) {
+            btn.classList.add('active');
+        } else {
+            const btnId = key === 'quarter' ? 'btnPeriodQuarter' : (key === 'year' ? 'btnPeriodYear' : 'btnPeriodMonth');
+            const targetBtn = document.getElementById(btnId);
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        const cfg = periodConfigs[key] || periodConfigs.month;
+
+        // 1. Greeting Subtitle
+        const sub = document.getElementById('dashGreetingSub');
+        if (sub) sub.textContent = cfg.sub;
+
+        // 2. Top 4 KPI Cards
+        document.getElementById('kpiTotalBalance').textContent = cfg.balance;
+        document.getElementById('kpiChangeBalance').innerHTML = `<i class="bi bi-arrow-up-short"></i> ${cfg.balanceUp}`;
+
+        document.getElementById('kpiTotalIncome').textContent = cfg.income;
+        document.getElementById('kpiChangeIncome').innerHTML = `<i class="bi bi-arrow-up-short"></i> ${cfg.incomeUp}`;
+
+        document.getElementById('kpiTotalExpenses').textContent = cfg.expenses;
+        document.getElementById('kpiChangeExpenses').innerHTML = `<i class="bi bi-arrow-up-short"></i> ${cfg.expensesUp}`;
+
+        document.getElementById('kpiTotalSavings').textContent = cfg.savings;
+        document.getElementById('kpiChangeSavings').innerHTML = `<i class="bi bi-arrow-up-short"></i> ${cfg.savingsUp}`;
+
+        // 3. Expense Overview Card
+        const expSelect = document.getElementById('expensePeriodSelect');
+        if (expSelect && expSelect.value !== key && (key === 'month' || key === 'quarter' || key === 'year')) {
+            expSelect.value = key;
+        }
+        document.getElementById('donutCenterVal').textContent = cfg.expenseTotal;
+        document.getElementById('donutCenterLabel').textContent = cfg.expenseLabel;
+        document.getElementById('pctFood').textContent = cfg.catPercentages[0] + '%';
+        document.getElementById('pctShop').textContent = cfg.catPercentages[1] + '%';
+        document.getElementById('pctTravel').textContent = cfg.catPercentages[2] + '%';
+        document.getElementById('pctBills').textContent = cfg.catPercentages[3] + '%';
+        document.getElementById('pctOthers').textContent = cfg.catPercentages[4] + '%';
+        donutChart.data.datasets[0].data = cfg.catPercentages;
+        donutChart.update();
+
+        // 4. Spending Trend Chart
+        spendingChart.data.labels = cfg.trendLabels;
+        spendingChart.data.datasets[0].data = cfg.trendIncome;
+        spendingChart.data.datasets[1].data = cfg.trendExpenses;
+        spendingChart.update();
+
+        // 5. Analytics Dashboard
+        switchAnalyticsRange(cfg.analyticsRange, null);
+
+        // 6. AI Advisor Advice
+        const advText = document.getElementById('aiAdvisorText');
+        if (advText) advText.innerHTML = cfg.advisorHtml;
+    }
+
+    // Expense Period Select Listener (Syncs with Master Switcher)
+    document.getElementById('expensePeriodSelect').addEventListener('change', function () {
+        const val = this.value;
+        if (val === 'last_month') {
+            document.getElementById('donutCenterVal').textContent = '₹24,800';
+            document.getElementById('donutCenterLabel').textContent = 'Last Month';
+            donutChart.data.datasets[0].data = [30, 22, 20, 16, 12];
+            donutChart.update();
+        } else {
+            switchDashboardPeriod(val, null);
+        }
+    });
+
+    // --- 6. Reports Tab Switcher ---
+    function switchReportTab(tab, btn) {
+        document.querySelectorAll('#reportTabs .tab-pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const desc = document.getElementById('reportTabDesc');
+        const dlLink = document.getElementById('reportDownloadLink');
+
+        if (tab === 'yearly') {
+            desc.textContent = 'Download annual financial audit for FY 2025-26 with ₹9.0L gross income and ₹5.85L net accumulation.';
+            dlLink.href = "{{ url_for('reports') }}?tab=yearly";
+        } else if (tab === 'tax') {
+            desc.textContent = 'Download automated tax computation statement with Section 80C, 80D deductions and zero net liability.';
+            dlLink.href = "{{ url_for('reports') }}?tab=tax";
+        } else {
+            desc.textContent = 'Download detailed reports of your monthly financial activity, categorizations, and savings ratio.';
+            dlLink.href = "{{ url_for('reports') }}?tab=monthly";
+        }
+    }
+
+    // --- 7. Embedded AI Chat Assistant ---
+    async function sendDashChat(query) {
+        if (!query || !query.trim()) return;
+        const input = document.getElementById('dashChatInput');
+        const logs = document.getElementById('dashboardChatLogs');
+
+        const uBubble = document.createElement('div');
+        uBubble.className = 'chat-bubble-user';
+        uBubble.textContent = query;
+        logs.appendChild(uBubble);
+        if (input) input.value = '';
+        logs.scrollTop = logs.scrollHeight;
+
+        const bBubble = document.createElement('div');
+        bBubble.className = 'chat-bubble-bot';
+        bBubble.textContent = 'Thinking...';
+        logs.appendChild(bBubble);
+        logs.scrollTop = logs.scrollHeight;
+
+        try {
+            const resp = await fetch('/api/chatbot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            });
+            const data = await resp.json();
+            bBubble.innerHTML = (data.response || 'I am analyzing your finances.').replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        } catch (e) {
+            bBubble.textContent = 'Tips: Focus on 50/30/20 allocation and automated SIP savings!';
+        }
+        logs.scrollTop = logs.scrollHeight;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        filterQuickCategories('Expense');
+    });
+</script>
+{% endblock %}

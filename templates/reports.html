@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% block title %}Reports & Downloads - FinWise AI{% endblock %}
+
+{% block content %}
+<div class="px-4 py-4">
+
+    <!-- Header & Action Toolbar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 d-print-none">
+        <div>
+            <h2 class="fw-bold text-white mb-1">Financial Statements & Reports</h2>
+            <p class="text-white-50 small mb-0">Generate monthly statements, annual tax summaries, and itemized audit trails</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- Report Type Tabs -->
+            <div class="tab-pills me-2">
+                <a href="{{ url_for('reports', tab='monthly') }}" class="tab-pill-btn {% if tab == 'monthly' %}active{% endif %}">Monthly Report</a>
+                <a href="{{ url_for('reports', tab='yearly') }}" class="tab-pill-btn {% if tab == 'yearly' %}active{% endif %}">Yearly Report</a>
+                <a href="{{ url_for('reports', tab='tax') }}" class="tab-pill-btn {% if tab == 'tax' %}active{% endif %}">Tax Summary</a>
+            </div>
+
+            <button onclick="window.print()" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+                <i class="bi bi-printer me-1"></i> Print / Save PDF
+            </button>
+            <a href="{{ url_for('export_csv') }}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Printable Statement Card -->
+    <div class="dark-card p-4 p-md-5">
+
+        {% if tab == 'tax' %}
+        <!-- ================= TAX COMPUTATION STATEMENT ================= -->
+        <div class="d-flex justify-content-between align-items-center pb-4 mb-4 border-bottom border-secondary border-opacity-50">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="text-info fs-4"><i class="bi bi-calculator"></i></span>
+                    <h3 class="fw-bold text-white mb-0">FinWise AI</h3>
+                </div>
+                <small class="text-white-50">Annual Income Tax Computation Sheet • Assessment Year 2026–27</small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-success px-3 py-2 rounded-pill">Status: Tax Optimized</span>
+                <small class="text-white-50 d-block mt-1">Generated: {{ now.strftime('%Y-%m-%d') }}</small>
+            </div>
+        </div>
+
+        <!-- Tax Breakdown Table -->
+        <div class="table-responsive mb-4">
+            <table class="table dark-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tax Computation Particulars</th>
+                        <th>Legal Section Reference</th>
+                        <th class="text-end">Amount (INR)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Gross Total Salary & Income</strong></td>
+                        <td class="text-white-50">Section 15 / Other Sources</td>
+                        <td class="text-end fw-bold text-white">₹{{ "{:,.2f}".format(gross_annual_income) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Standard Deduction</td>
+                        <td class="text-white-50">Section 16(ia)</td>
+                        <td class="text-end text-success">-₹{{ "{:,.2f}".format(standard_deduction) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Tax-Saving Investments (ELSS, EPF, PPF)</td>
+                        <td class="text-white-50">Section 80C (Capped at ₹1.5L)</td>
+                        <td class="text-end text-success">-₹{{ "{:,.2f}".format(section_80c) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Less: Health Insurance Premium</td>
+                        <td class="text-white-50">Section 80D</td>
+                        <td class="text-end text-success">-₹{{ "{:,.2f}".format(section_80d) }}</td>
+                    </tr>
+                    <tr class="table-dark">
+                        <td><strong class="text-info">Net Taxable Income</strong></td>
+                        <td class="text-info fw-semibold">Net Base</td>
+                        <td class="text-end fw-bold text-info fs-6">₹{{ "{:,.2f}".format(taxable_income) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Total Tax Liability</td>
+                        <td class="text-white-50">New / Old Tax Slabs</td>
+                        <td class="text-end text-white-50">₹0.00 (Rebate u/s 87A)</td>
+                    </tr>
+                    <tr class="table-success table-opacity-25">
+                        <td><strong class="text-success">Total Tax Saved through AI Advisory</strong></td>
+                        <td class="text-success">80C + 80D + Standard</td>
+                        <td class="text-end fw-bold text-success fs-6">₹{{ "{:,.2f}".format(tax_savings) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 rounded bg-dark border border-secondary text-white-50 small">
+            <i class="bi bi-info-circle text-info me-1"></i> Based on your current investment portfolio (Mutual Funds & Debt Holdings), your tax deduction under Section 80C is fully maximized at ₹1,50,000.
+        </div>
+
+        {% elif tab == 'yearly' %}
+        <!-- ================= YEARLY AUDIT STATEMENT ================= -->
+        <div class="d-flex justify-content-between align-items-center pb-4 mb-4 border-bottom border-secondary border-opacity-50">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="text-info fs-4"><i class="bi bi-calendar-check"></i></span>
+                    <h3 class="fw-bold text-white mb-0">FinWise AI</h3>
+                </div>
+                <small class="text-white-50">Annual Financial Audit Statement • Financial Year 2025–26</small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-primary px-3 py-2 rounded-pill">Annual Consolidated</span>
+                <small class="text-white-50 d-block mt-1">Generated: {{ now.strftime('%Y-%m-%d') }}</small>
+            </div>
+        </div>
+
+        <!-- Yearly Summary KPIs -->
+        <div class="row g-3 mb-4 text-center">
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Annual Gross Inflows</small>
+                    <strong class="text-success fs-5">₹9,00,000.00</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Annual Outflows</small>
+                    <strong class="text-danger fs-5">₹3,15,000.00</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Net Wealth Generated</small>
+                    <strong class="text-info fs-5">₹5,85,000.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quarterly Aggregations Table -->
+        <h6 class="fw-bold text-white mb-3">Quarterly Breakdown (FY 2025–26)</h6>
+        <div class="table-responsive mb-4">
+            <table class="dark-table">
+                <thead>
+                    <tr>
+                        <th>Quarter Period</th>
+                        <th>Gross Inflow</th>
+                        <th>Total Outflow</th>
+                        <th>Net Surplus</th>
+                        <th>Savings Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Q1 (April – June)</strong></td>
+                        <td class="text-success">₹2,10,000.00</td>
+                        <td class="text-danger">₹72,000.00</td>
+                        <td class="text-info fw-bold">₹1,38,000.00</td>
+                        <td><span class="badge bg-success-subtle text-success">65.7%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q2 (July – September)</strong></td>
+                        <td class="text-success">₹2,25,000.00</td>
+                        <td class="text-danger">₹78,750.00</td>
+                        <td class="text-info fw-bold">₹1,46,250.00</td>
+                        <td><span class="badge bg-success-subtle text-success">65.0%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q3 (October – December)</strong></td>
+                        <td class="text-success">₹2,30,000.00</td>
+                        <td class="text-danger">₹82,250.00</td>
+                        <td class="text-info fw-bold">₹1,47,750.00</td>
+                        <td><span class="badge bg-success-subtle text-success">64.2%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Q4 (January – March)</strong></td>
+                        <td class="text-success">₹2,35,000.00</td>
+                        <td class="text-danger">₹82,000.00</td>
+                        <td class="text-info fw-bold">₹1,53,000.00</td>
+                        <td><span class="badge bg-success-subtle text-success">65.1%</span></td>
+                    </tr>
+                    <tr class="table-dark fw-bold">
+                        <td>Consolidated Total</td>
+                        <td class="text-success">₹9,00,000.00</td>
+                        <td class="text-danger">₹3,15,000.00</td>
+                        <td class="text-info">₹5,85,000.00</td>
+                        <td>65.0%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <!-- ================= MONTHLY REPORT STATEMENT ================= -->
+        <div class="d-flex justify-content-between align-items-center pb-4 mb-4 border-bottom border-secondary border-opacity-50">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="text-info fs-4"><i class="bi bi-graph-up-arrow"></i></span>
+                    <h3 class="fw-bold text-white mb-0">FinWise AI</h3>
+                </div>
+                <small class="text-white-50">Monthly Statement • {{ month_str }}</small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-primary px-3 py-2 rounded-pill">Status: Verified</span>
+                <small class="text-white-50 d-block mt-1">Generated: {{ now.strftime('%Y-%m-%d') }}</small>
+            </div>
+        </div>
+
+        <!-- Account Holder Details -->
+        <div class="row mb-4">
+            <div class="col-6">
+                <small class="text-white-50 d-block">Account Holder</small>
+                <strong class="text-white fs-5">{{ current_user.name }}</strong>
+                <small class="text-white-50 d-block">{{ current_user.email }}</small>
+            </div>
+            <div class="col-6 text-end">
+                <small class="text-white-50 d-block">Account Type</small>
+                <strong class="text-info">FinWise AI Pro Portfolio</strong>
+                <small class="text-white-50 d-block">Currency: INR (₹)</small>
+            </div>
+        </div>
+
+        <!-- Summary KPIs -->
+        <div class="row g-3 mb-4 text-center">
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Total Inflows</small>
+                    <strong class="text-success fs-5">₹{{ "{:,.2f}".format(summary.total_income) }}</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Total Outflows</small>
+                    <strong class="text-danger fs-5">₹{{ "{:,.2f}".format(summary.total_expenses) }}</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-3 bg-dark rounded border border-secondary border-opacity-50">
+                    <small class="text-white-50 d-block">Net Balance</small>
+                    <strong class="text-info fs-5">₹{{ "{:,.2f}".format(summary.net_savings) }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outflow Journal -->
+        <h6 class="fw-bold text-white mb-3">Itemized Expense Journal</h6>
+        <div class="table-responsive mb-4">
+            <table class="dark-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title / Item</th>
+                        <th>Category</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td class="text-white-50">{{ e.expense_date }}</td>
+                        <td><strong class="text-white">{{ e.title }}</strong></td>
+                        <td><span class="badge bg-dark border border-secondary text-white-50">{{ e.category_name }}</span></td>
+                        <td class="text-end text-danger fw-bold">-₹{{ "{:,.2f}".format(e.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Inflow Journal -->
+        <h6 class="fw-bold text-white mb-3">Itemized Inflow Journal</h6>
+        <div class="table-responsive">
+            <table class="dark-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Source / Narration</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in incomes %}
+                    <tr>
+                        <td class="text-white-50">{{ i.income_date }}</td>
+                        <td><strong class="text-white">{{ i.description }}</strong></td>
+                        <td class="text-end text-success fw-bold">+₹{{ "{:,.2f}".format(i.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

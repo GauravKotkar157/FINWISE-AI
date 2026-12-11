@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to FinAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center mb-5 py-4">
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-3">
+                <i class="bi bi-stars me-1"></i> FinWise AI • Intelligent Wealth Operating System
+            </span>
+            <h1 class="display-4 fw-extrabold text-white tracking-tight mb-3">
+                AI Personal Finance & <span class="text-primary">Investment Advisor</span>
+            </h1>
+            <p class="lead text-white-50 mb-4">
+                An intelligent FinTech ecosystem that replaces passive spreadsheets with proactive AI insights: auto-categorization, 50/30/20 budget optimization, fraud/spike alerts, and risk-profiled robo-advisory.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('demo_login') }}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                    <i class="bi bi-play-circle-fill me-2"></i> Launch Interactive Demo (1-Click)
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 text-white">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </a>
+            </div>
+            
+            <div class="d-flex align-items-center gap-4 mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <div>
+                    <span class="fw-bold text-white d-block">Autonomous Advisory</span>
+                    <small class="text-white-50">Machine Learning & Optimization</small>
+                </div>
+                <div class="vr bg-secondary"></div>
+                <div>
+                    <span class="fw-bold text-white d-block">Enterprise Security</span>
+                    <small class="text-white-50">256-Bit Financial Encryption</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 mt-4 mt-lg-0">
+            <!-- FinTech Preview Card -->
+            <div class="fin-card p-4 bg-white shadow-lg border-0 rounded-4 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="text-muted small">Live Balance Overview</span>
+                        <h3 class="fw-bold text-dark mb-0">₹59,350.00</h3>
+                    </div>
+                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold">
+                        <i class="bi bi-graph-up-arrow me-1"></i> +33.6% Savings
+                    </span>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 mb-3 border">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>50/30/20 Rule Health</span>
+                        <span class="fw-semibold text-success">Optimized</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-primary" style="width: 45%;" title="Needs (45%)"></div>
+                        <div class="progress-bar bg-warning" style="width: 21%;" title="Wants (21%)"></div>
+                        <div class="progress-bar bg-success" style="width: 34%;" title="Savings (34%)"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem; margin-top: 4px;">
+                        <span>Needs: 45%</span>
+                        <span>Wants: 21%</span>
+                        <span>Savings: 34%</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning py-2 px-3 small rounded-3 d-flex align-items-center gap-2 mb-0">
+                    <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                    <div>
+                        <strong>AI Budget Warning:</strong> Dining & Shopping breached ceiling. AI Rebalance ready.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Features Grid -->
+    <div class="mb-5">
+        <div class="text-center mb-4">
+            <span class="badge bg-secondary-subtle text-secondary px-3 py-1 rounded-pill">System Capabilities</span>
+            <h2 class="fw-bold mt-2 text-dark">Six Core AI & FinTech Modules</h2>
+            <p class="text-secondary">Fully aligned with the Project Design Specification and UML diagrams</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-success-subtle text-success rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-lightning-charge fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">AI Expense Tracking</h5>
+                    <p class="text-secondary small">
+                        Real-time keyword heuristics & NLP classifier automatically categorize transactions as you type (Swiggy → Food, Uber → Travel, Netflix → Entertainment).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-primary-subtle text-primary rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-sliders fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Smart Budget Rebalancing</h5>
+                    <p class="text-secondary small">
+                        Greedy Optimization algorithm (Eq 5.1–5.3) sorts non-essential categories by flexibility weight $w_j$ and trims budgets to preserve monthly savings goals.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-warning-subtle text-warning rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-pie-chart fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">50/30/20 Financial Health</h5>
+                    <p class="text-secondary small">
+                        Automated audit against Elizabeth Warren's 50% Needs, 30% Wants, and 20% Savings framework with real-time feedback and discipline metrics.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-info-subtle text-info rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-shield-check fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Anomaly & Duplicate Alerts</h5>
+                    <p class="text-secondary small">
+                        Identifies sudden spending spikes ($>2.5\times$ category average) and flags potential duplicate charges logged within a 24-hour window.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-purple-subtle text-purple rounded-3 p-3 d-inline-block" style="background: #f3e8ff; color: #9333ea;">
+                        <i class="bi bi-graph-up-arrow fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Robo-Advisory Portfolios</h5>
+                    <p class="text-secondary small">
+                        Based on Shetty et al. (2026), dynamic risk assessment categorizes users into Conservative, Moderate, or Aggressive asset allocation strategies.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="fin-card p-4 h-100">
+                    <div class="kpi-icon mb-3 bg-danger-subtle text-danger rounded-3 p-3 d-inline-block">
+                        <i class="bi bi-robot fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Context-Aware AI Chatbot</h5>
+                    <p class="text-secondary small">
+                        Interactive conversational advisor grounded directly in your active database records to give instant answers on expenses, savings, and investments.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% block title %}Savings Goals & Robo-Advisor - FinAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Savings Goals & Robo-Advisory Portfolios</h2>
+            <p class="text-secondary small mb-0">
+                Milestone tracking and Modern Portfolio Theory asset allocation (Shetty et al., 2026 Base Paper)
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#newGoalModal">
+                <i class="bi bi-bullseye me-1"></i> New Savings Goal
+            </button>
+            <button class="btn btn-success btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#newInvestmentModal">
+                <i class="bi bi-wallet-fill me-1"></i> Log Investment
+            </button>
+            <button class="btn btn-warning btn-sm rounded-pill px-3 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#riskQuizModal">
+                <i class="bi bi-clipboard2-pulse-fill me-1"></i> Take Risk Quiz
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Savings Goals Grid -->
+    <div class="mb-5">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-bullseye text-primary me-2"></i>Active Savings Milestones</h5>
+        <div class="row g-3">
+            {% if goals %}
+                {% for g in goals %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="fin-card p-4 h-100 position-relative">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-0">{{ g.goal_name }}</h5>
+                                <small class="text-muted"><i class="bi bi-calendar-event me-1"></i> Target: {{ g.deadline }}</small>
+                            </div>
+                            <form method="POST" action="{{ url_for('delete_goal', goal_id=g.goal_id) }}" onsubmit="return confirm('Delete this savings goal?');">
+                                <button type="submit" class="btn btn-link text-muted p-0"><i class="bi bi-x-circle"></i></button>
+                            </form>
+                        </div>
+
+                        <div class="my-3">
+                            <div class="d-flex justify-content-between align-items-end mb-1">
+                                <span class="fs-4 fw-bold text-success">₹{{ "{:,.0f}".format(g.saved_amount) }}</span>
+                                <span class="text-secondary small">of ₹{{ "{:,.0f}".format(g.target_amount) }}</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ g.pct }}%;"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mt-1">
+                                <span>{{ g.pct }}% Achieved</span>
+                                <span>₹{{ "{:,.0f}".format(g.remaining) }} remaining</span>
+                            </div>
+                        </div>
+
+                        <!-- Add Contribution Form -->
+                        <form method="POST" action="{{ url_for('contribute_goal', goal_id=g.goal_id) }}" class="d-flex gap-2 mt-3 pt-3 border-top">
+                            <input type="number" step="100" name="add_amount" class="form-control form-control-sm" placeholder="+ Add Amount (₹)" required>
+                            <button type="submit" class="btn btn-outline-success btn-sm rounded-pill px-3">Deposit</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="fin-card p-5 text-center text-muted">
+                        <i class="bi bi-flag fs-1 d-block mb-2 text-primary"></i>
+                        <h5>No savings goals established yet</h5>
+                        <p class="small">Define milestones like an Emergency Fund, Tech Upgrade, or Higher Education.</p>
+                        <button class="btn btn-primary btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#newGoalModal">
+                            Create First Goal
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Robo-Advisor Portfolio Strategy (Shetty et al., 2026) -->
+    <div class="fin-card p-4 mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <span class="badge bg-warning-subtle text-warning fw-semibold px-3 py-1 rounded-pill mb-1">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Robo-Advisor Base Paper Framework
+                </span>
+                <h4 class="fw-bold text-dark mb-0">Personalized Investment Portfolio Strategy</h4>
+                <small class="text-secondary">Quantitatively maps investor risk tolerance to optimal multi-asset allocations</small>
+            </div>
+            <div>
+                {% if risk_profile %}
+                    <span class="badge bg-primary fs-6 px-3 py-2 rounded-pill">
+                        Risk Profile: {{ risk_profile.risk_category }} (Score {{ risk_profile.risk_score }}/10)
+                    </span>
+                {% else %}
+                    <button class="btn btn-warning rounded-pill px-4 text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#riskQuizModal">
+                        Take Risk Quiz to Unlock
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if advisor_plan %}
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-5">
+                <div class="p-4 bg-light rounded-4 border">
+                    <h5 class="fw-bold text-dark mb-1">{{ advisor_plan.strategy }}</h5>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-success-subtle text-success">Expected CAGR: {{ advisor_plan.expected_cagr }}</span>
+                        <span class="badge bg-light text-dark border">Horizon: {{ risk_profile.time_horizon }}</span>
+                    </div>
+                    <p class="text-secondary small mb-3">{{ advisor_plan.advice }}</p>
+
+                    <h6 class="fw-bold small text-dark mb-2">Recommended Asset Allocation:</h6>
+                    <div class="d-flex flex-column gap-2">
+                        {% for a in advisor_plan.allocation %}
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span><span class="d-inline-block rounded-circle me-1" style="width: 10px; height: 10px; background-color: {{ a.color }};"></span>{{ a.asset }}</span>
+                            <strong class="text-dark">{{ a.pct }}%</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div style="height: 280px;" class="position-relative">
+                    <canvas id="portfolioAllocationChart"></canvas>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted bg-light rounded-4 border">
+            <i class="bi bi-graph-up fs-2 d-block mb-2 text-warning"></i>
+            <h6>Discover Your Personalized Investment Strategy</h6>
+            <p class="small text-secondary mb-3">Complete our 5-question risk assessment quiz to generate an optimal asset allocation portfolio.</p>
+            <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#riskQuizModal">
+                Start Risk Assessment Quiz
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Logged Investments Table -->
+    <div class="fin-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">Current Invested Capital Holdings</h5>
+                <small class="text-secondary">Total Portfolio Value: <strong>₹{{ "{:,.2f}".format(total_invested) }}</strong></small>
+            </div>
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#newInvestmentModal">
+                + Log Investment
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table fin-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date Invested</th>
+                        <th>Investment Instrument</th>
+                        <th class="text-end">Amount Invested (₹)</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if investments %}
+                        {% for inv in investments %}
+                        <tr>
+                            <td>{{ inv.invested_on }}</td>
+                            <td><strong class="text-dark">{{ inv.investment_type }}</strong></td>
+                            <td class="text-end text-primary fw-bold">₹{{ "{:,.2f}".format(inv.amount_invested) }}</td>
+                            <td class="text-center">
+                                <form method="POST" action="{{ url_for('delete_investment', investment_id=inv.investment_id) }}" onsubmit="return confirm('Remove this investment record?');">
+                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                No investment assets logged yet. Use "+ Log Investment" to record Mutual Funds, Fixed Deposits, Gold, or Stocks.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     MODALS
+     ===================================================================== -->
+
+<!-- 1. New Savings Goal Modal -->
+<div class="modal fade" id="newGoalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-bullseye me-2"></i>Create Savings Milestone</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_goal') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Goal Title</label>
+                        <input type="text" name="goal_name" class="form-control" placeholder="e.g. Emergency Fund, Laptop, Exam Fees" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Target Amount (₹)</label>
+                            <input type="number" step="0.01" name="target_amount" class="form-control" placeholder="e.g. 50000" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Initial Saved (₹)</label>
+                            <input type="number" step="0.01" name="saved_amount" class="form-control" value="0.00">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Target Deadline</label>
+                        <input type="date" name="deadline" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Save Milestone</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Log Investment Modal -->
+<div class="modal fade" id="newInvestmentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-success"><i class="bi bi-wallet-fill me-2"></i>Log Investment Asset</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_investment') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Investment Instrument</label>
+                        <input type="text" name="investment_type" class="form-control" placeholder="e.g. Mutual Fund (Nifty 50), SBI Fixed Deposit, Gold ETF" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Amount Invested (₹)</label>
+                        <input type="number" step="0.01" name="amount_invested" class="form-control" placeholder="0.00" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Date Invested</label>
+                        <input type="date" name="invested_on" class="form-control" value="{{ now.strftime('%Y-%m-%d') }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4">Record Holding</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Risk Assessment Quiz Modal -->
+<div class="modal fade" id="riskQuizModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="bi bi-clipboard2-pulse text-warning me-2"></i>Robo-Advisor Risk Tolerance Assessment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary small mb-4">
+                    Answer these 5 standardized questions to determine your risk profile (Conservative, Moderate, or Aggressive) according to the base paper framework.
+                </p>
+
+                <!-- Q1 -->
+                <div class="mb-3 p-3 bg-light rounded-3 border">
+                    <label class="form-label fw-semibold small d-block">1. What is your expected investment horizon?</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="q1" value="1" checked>
+                        <label class="form-check-label small">Under 1 Year (Short)</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="q1" value="2">
+                        <label class="form-check-label small">1 - 3 Years</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="q1" value="3">
+                        <label class="form-check-label small">3 - 7 Years (Medium)</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="q1" value="4">
+                        <label class="form-check-label small">7+ Years (Long Term)</label>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="mb-3 p-3 bg-light rounded-3 border">
+                    <label class="form-label fw-semibold small d-block">2. How would you react if your portfolio dropped by 15% in a short-term market dip?</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q2" value="1" checked>
+                        <label class="form-check-label small">Sell immediately to prevent further loss</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q2" value="2">
+                        <label class="form-check-label small">Hold patiently and wait for recovery</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q2" value="3">
+                        <label class="form-check-label small">Invest more capital at lower discounted prices</label>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="mb-3 p-3 bg-light rounded-3 border">
+                    <label class="form-label fw-semibold small d-block">3. What is your primary objective with your surplus capital?</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q3" value="1" checked>
+                        <label class="form-check-label small">Capital safety and guaranteed principal</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q3" value="2">
+                        <label class="form-check-label small">Balanced growth beating standard inflation</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q3" value="3">
+                        <label class="form-check-label small">Aggressive long-term wealth compounding</label>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="button" id="submitRiskQuiz" class="btn btn-warning rounded-pill px-4 text-dark fw-bold">
+                        <i class="bi bi-cpu me-1"></i> Calculate Profile & Strategy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Risk Quiz Submission
+    const quizBtn = document.getElementById('submitRiskQuiz');
+    if (quizBtn) {
+        quizBtn.addEventListener('click', async function () {
+            const q1 = parseInt(document.querySelector('input[name="q1"]:checked')?.value || 2);
+            const q2 = parseInt(document.querySelector('input[name="q2"]:checked')?.value || 2);
+            const q3 = parseInt(document.querySelector('input[name="q3"]:checked')?.value || 2);
+
+            const score = q1 + q2 + q3; // Ranges 3 to 10
+            const horizon = q1 >= 3 ? "5+ Years" : (q1 == 2 ? "1-3 Years" : "Short Term");
+
+            try {
+                const resp = await fetch('/api/risk-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ score: score, time_horizon: horizon })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    alert(`Quiz Evaluated! Assigned Category: ${data.recommendation.risk_category} (Score: ${score}/10)`);
+                    window.location.reload();
+                }
+            } catch (e) {
+                alert("Error saving risk profile.");
+            }
+        });
+    }
+
+    // Chart.js Portfolio Allocation Doughnut
+    {% if advisor_plan %}
+    const allocCtx = document.getElementById('portfolioAllocationChart')?.getContext('2d');
+    if (allocCtx) {
+        new Chart(allocCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for a in advisor_plan.allocation %}"{{ a.asset }}",{% endfor %}],
+                datasets: [{
+                    data: [{% for a in advisor_plan.allocation %}{{ a.pct }},{% endfor %}],
+                    backgroundColor: [{% for a in advisor_plan.allocation %}"{{ a.color }}",{% endfor %}],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + '%'; }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+    {% endif %}
+</script>
+{% endblock %}

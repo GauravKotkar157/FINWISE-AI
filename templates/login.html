@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Sign In - FinWise AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="dark-card p-4 p-md-5 shadow-lg border-secondary border-opacity-50 mt-4">
+                <div class="text-center mb-4">
+                    <div class="fin-brand-icon mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Welcome to FinWise AI</h3>
+                    <p class="text-white-50 small">Sign in to your financial advisory portal</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Username or Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-white-50"><i class="bi bi-person"></i></span>
+                            <input type="text" name="username" class="form-control bg-dark text-white border-secondary" placeholder="Enter username or email" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small text-white-50">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-white-50"><i class="bi bi-key"></i></span>
+                            <input type="password" name="password" class="form-control bg-dark text-white border-secondary" placeholder="Enter password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold mb-3">
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="position-relative text-center my-3">
+                    <hr class="border-secondary border-opacity-50">
+                    <span class="position-absolute top-50 start-50 translate-middle px-2 small text-white-50" style="background: var(--bg-card);">OR</span>
+                </div>
+
+                <!-- 1-Click Demo Login -->
+                <a href="{{ url_for('demo_login') }}" class="btn btn-outline-info w-100 py-2 rounded-pill fw-semibold mb-3">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Instant Demo Sign In (Gaurav Kotkar)
+                </a>
+
+                <div class="text-center small text-white-50">
+                    Don't have an account? <a href="{{ url_for('register') }}" class="text-info fw-semibold text-decoration-none">Create one</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

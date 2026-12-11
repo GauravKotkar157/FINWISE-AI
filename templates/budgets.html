@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block title %}Smart Budget Planning - FinAI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Smart Budget Planning & AI Rebalancing</h2>
+            <p class="text-secondary small mb-0">
+                Establish monthly ceiling limits <em>B<sub>c</sub></em>, monitor utilization <em>P<sub>c</sub></em>, and trigger optimization heuristics (FR4, FR6, FR8)
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#newBudgetModal">
+                <i class="bi bi-plus-circle me-1"></i> Set Category Ceiling
+            </button>
+            <button class="btn btn-warning btn-sm rounded-pill px-3 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#optimizerModal">
+                <i class="bi bi-cpu-fill me-1"></i> AI Greedy Optimizer
+            </button>
+        </div>
+    </div>
+
+    <!-- Month Bar & High-Level Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <span class="text-secondary small fw-semibold">Total Monthly Budget Ceiling (&sum; B<sub>c</sub>)</span>
+                <div class="kpi-value text-primary mt-1">₹{{ "{:,.2f}".format(total_budgeted) }}</div>
+                <small class="text-muted d-block mt-1">Target expenditure limit for {{ month_str }}</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <span class="text-secondary small fw-semibold">Actual Month-to-Date Spend (&sum; E<sub>c,m</sub>)</span>
+                <div class="kpi-value text-danger mt-1">₹{{ "{:,.2f}".format(total_spent) }}</div>
+                <small class="text-muted d-block mt-1">Current total categorical outflows</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <span class="text-secondary small fw-semibold">Aggregate Budget Headroom</span>
+                {% set headroom = total_budgeted - total_spent %}
+                <div class="kpi-value {% if headroom >= 0 %}text-success{% else %}text-danger{% endif %} mt-1">
+                    ₹{{ "{:,.2f}".format(headroom) }}
+                </div>
+                <small class="text-muted d-block mt-1">Remaining room before total ceiling breach</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Utilization Matrix -->
+    <div class="fin-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-0">Active Category Spending Caps & Utilization (Eq 4.6 & 4.7)</h5>
+                <small class="text-secondary">P<sub>c</sub> = E<sub>c,m</sub> / B<sub>c</sub> • &alpha;<sub>c</sub> &in; {Normal &lt; 0.80, Warning 0.80-1.00, Breach &gt; 1.00}</small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table fin-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Flexibility (w<sub>j</sub>)</th>
+                        <th>Actual Spend (E<sub>c,m</sub>)</th>
+                        <th>Budget Ceiling (B<sub>c</sub>)</th>
+                        <th style="min-width: 180px;">Utilization Progress (P<sub>c</sub>)</th>
+                        <th>Alert Level (&alpha;<sub>c</sub>)</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in budgets %}
+                    <tr>
+                        <td>
+                            <strong class="text-dark">{{ b.category_name }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">w<sub>j</sub> = {{ b.flexibility_weight }}</span>
+                        </td>
+                        <td>₹{{ "{:,.2f}".format(b.actual_spent) }}</td>
+                        <td><strong>₹{{ "{:,.2f}".format(b.budget_limit) }}</strong></td>
+                        <td>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>{{ b.raw_pct }}% used</span>
+                                <span>{% if b.budget_limit > b.actual_spent %}₹{{ "{:,.0f}".format(b.budget_limit - b.actual_spent) }} left{% else %}Over by ₹{{ "{:,.0f}".format(b.actual_spent - b.budget_limit) }}{% endif %}</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-{{ b.badge_class }}" role="progressbar" style="width: {{ b.utilization_pct }}%;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ b.badge_class }}-subtle text-{{ b.badge_class }} px-2 py-1 rounded-pill">
+                                {% if b.alert_level == 2 %}
+                                    <i class="bi bi-exclamation-octagon-fill me-1"></i> {{ b.alert_label }}
+                                {% elif b.alert_level == 1 %}
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ b.alert_label }}
+                                {% else %}
+                                    <i class="bi bi-check-circle-fill me-1"></i> {{ b.alert_label }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-link text-primary p-0 me-2" data-bs-toggle="modal" data-bs-target="#editBudgetModal{{ b.category_id }}" title="Edit Limit">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Edit Budget Modal -->
+                    <div class="modal fade" id="editBudgetModal{{ b.category_id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4 border-0 shadow">
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="modal-title fw-bold text-dark">Update Budget Ceiling</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{{ url_for('set_budget') }}">
+                                    <input type="hidden" name="category_id" value="{{ b.category_id }}">
+                                    <input type="hidden" name="budget_month" value="{{ month_str }}">
+                                    <div class="modal-body">
+                                        <p class="text-secondary small mb-3">Adjusting ceiling limit for <strong>{{ b.category_name }}</strong></p>
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold">New Monthly Limit (₹)</label>
+                                            <input type="number" step="0.01" name="budget_limit" class="form-control" value="{{ b.budget_limit }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Update Ceiling</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- AI Greedy Optimization Engine Card -->
+    <div class="fin-card p-4 bg-light border">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-warning-subtle text-warning fw-semibold px-3 py-1 rounded-pill mb-2">
+                    <i class="bi bi-cpu-fill me-1"></i> Section 5.3 Mathematical Optimization
+                </span>
+                <h4 class="fw-bold text-dark mb-2">Automated Budget Rebalancer (Greedy Heuristic)</h4>
+                <p class="text-secondary small mb-0">
+                    When savings targets are at risk, our algorithmic solver minimizes weighted discretionary expenditure 
+                    <code>min &sum; w<sub>j</sub> x<sub>j</sub></code> while keeping committed essentials (rent, utilities) untouched.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <button class="btn btn-warning btn-lg rounded-pill px-4 text-dark fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#optimizerModal">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Run AI Rebalance
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: New Category Budget -->
+<div class="modal fade" id="newBudgetModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-plus-circle me-2"></i>Set Category Budget Ceiling</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('set_budget') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Expense Category</label>
+                        <select name="category_id" class="form-select" required>
+                            {% for c in categories %}
+                            <option value="{{ c.category_id }}">{{ c.category_name }} (Flexibility w={{ c.flexibility_weight }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Monthly Budget Ceiling (₹)</label>
+                        <input type="number" step="0.01" name="budget_limit" class="form-control" placeholder="e.g. 5000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Target Month</label>
+                        <input type="month" name="budget_month" class="form-control" value="{{ month_str }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Establish Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: AI Greedy Budget Optimizer (Eq 5.1 to 5.3) -->
+<div class="modal fade" id="optimizerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="bi bi-cpu text-warning me-2"></i>AI Greedy Budget Optimization Engine
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary small mb-3">
+                    Solves the optimization model: <code>min &sum; w<sub>j</sub> x<sub>j</sub></code> subject to <code>I<sub>total</sub> - &sum; x<sub>j</sub> &ge; S<sub>target</sub></code> and <code>L<sub>j</sub> &le; x<sub>j</sub> &le; B<sub>j</sub></code>.
+                    Categories are ordered by elasticity weight <em>w<sub>j</sub></em> in descending order to preserve essential commitments.
+                </p>
+
+                <div class="row g-3 align-items-end mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Target Monthly Savings (S<sub>target</sub> in ₹)</label>
+                        <input type="number" id="optTargetSavings" class="form-control" value="25000">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Month</label>
+                        <input type="month" id="optMonth" class="form-control" value="{{ month_str }}">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" id="runOptimizerBtn" class="btn btn-warning w-100 fw-semibold text-dark">
+                            <i class="bi bi-cpu"></i> Solve Model
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="optimizerResults" class="d-none border rounded-3 p-3 bg-light">
+                    <div class="alert alert-success py-2 small mb-3" id="optMsg"></div>
+                    <div class="row text-center g-2 mb-3">
+                        <div class="col-4">
+                            <div class="p-2 bg-white rounded-2 border">
+                                <small class="text-muted d-block">Current Savings</small>
+                                <strong id="optCurrentSavings" class="text-dark">₹0</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-white rounded-2 border">
+                                <small class="text-muted d-block">Recommended Cuts</small>
+                                <strong id="optTotalCuts" class="text-danger">₹0</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-white rounded-2 border">
+                                <small class="text-muted d-block">Projected Savings</small>
+                                <strong id="optProjectedSavings" class="text-success">₹0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold small text-dark mb-2">Category-Wise Budget Adjustments:</h6>
+                    <div class="table-responsive bg-white rounded-2 border">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Category</th>
+                                    <th>Current Budget</th>
+                                    <th>Proposed Cut</th>
+                                    <th>New Recommended Limit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="optTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button type="button" id="applyOptimizerBtn" class="btn btn-success btn-sm rounded-pill px-4 d-none">
+                            <i class="bi bi-check-circle me-1"></i> Apply AI Recommendations to Database
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

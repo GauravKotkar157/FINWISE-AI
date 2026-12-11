@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Create Account - FinWise AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="dark-card p-4 p-md-5 shadow-lg border-secondary border-opacity-50 mt-4">
+                <div class="text-center mb-4">
+                    <div class="fin-brand-icon mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.5rem;">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Create FinWise Account</h3>
+                    <p class="text-white-50 small">Start tracking, budgeting, and planning with AI</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Username</label>
+                        <input type="text" name="username" class="form-control bg-dark text-white border-secondary" placeholder="Choose a username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Email Address</label>
+                        <input type="email" name="email" class="form-control bg-dark text-white border-secondary" placeholder="name@domain.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Password</label>
+                        <input type="password" name="password" class="form-control bg-dark text-white border-secondary" placeholder="Minimum 6 characters" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small text-white-50">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control bg-dark text-white border-secondary" placeholder="Re-enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-semibold mb-3">
+                        Register Account
+                    </button>
+                </form>
+
+                <div class="text-center small text-white-50">
+                    Already registered? <a href="{{ url_for('login') }}" class="text-info fw-semibold text-decoration-none">Sign in here</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
